@@ -7,6 +7,8 @@ import ReactFlow, {
   useEdgesState,
   ReactFlowProvider,
   MarkerType,
+  getNodesBounds,
+  getViewportForBounds,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import CustomNode from './CustomNode';
@@ -160,13 +162,42 @@ const FamilyTree = () => {
   };
 
   const onExport = () => {
-    toPng(document.querySelector('.react-flow__viewport'), {
+    // Calculate the bounding box for all current nodes
+    const nodesBounds = getNodesBounds(nodes);
+    
+    // Add padding to ensure nothing is cut off
+    const imageWidth = nodesBounds.width + 150;
+    const imageHeight = nodesBounds.height + 150;
+
+    // Get the transform needed to fit all nodes
+    const transform = getViewportForBounds(
+      nodesBounds,
+      imageWidth,
+      imageHeight,
+      0.5,
+      2
+    );
+
+    const viewport = document.querySelector('.react-flow__viewport');
+
+    toPng(viewport, {
       backgroundColor: '#f8fafc',
+      width: imageWidth,
+      height: imageHeight,
+      style: {
+        width: `${imageWidth}px`,
+        height: `${imageHeight}px`,
+        transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.zoom})`,
+      },
+      pixelRatio: 2, // High resolution output
     }).then((dataUrl) => {
       const link = document.createElement('a');
-      link.download = `${treeName}.png`;
+      link.download = `${treeName || 'FamilyTree'}.png`;
       link.href = dataUrl;
       link.click();
+    }).catch(err => {
+      console.error('Error exporting tree:', err);
+      alert('Failed to export image.');
     });
   };
 
