@@ -1,8 +1,5 @@
 import dagre from 'dagre';
 
-const dagreGraph = new dagre.graphlib.Graph();
-dagreGraph.setDefaultEdgeLabel(() => ({}));
-
 export const getLayoutedElements = (nodes, edges, direction = 'TB') => {
   const isHorizontal = direction === 'LR';
   const nodeWidth = 200; 
@@ -12,22 +9,27 @@ export const getLayoutedElements = (nodes, edges, direction = 'TB') => {
   const dagreGraph = new dagre.graphlib.Graph();
   dagreGraph.setGraph({ 
     rankdir: direction,
-    nodesep: 120, // Increased horizontal breathing room
-    ranksep: 150, // Increased vertical level spacing
+    nodesep: 140, // Increased for perfect visual separation
+    ranksep: 160, 
     ranker: 'network-simplex', 
   });
   dagreGraph.setDefaultEdgeLabel(() => ({}));
+
+  // Track existing node IDs to validate edges
+  const existingNodeIds = new Set(nodes.map(n => n.id));
 
   nodes.forEach((node) => {
     dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
   });
 
   edges.forEach((edge) => {
-    // If it's a spouse connection, keep them in the same rank (Y-axis)
-    const isSpouse = edge.id?.includes('spouse') || edge.sourceHandle?.includes('spouse');
-    dagreGraph.setEdge(edge.source, edge.target, {
-      minlen: isSpouse ? 0 : 1, // minlen 0 puts them on the same 'row'
-    });
+    // ONLY add edges to Dagre if both nodes exist to prevent layout scattering
+    if (existingNodeIds.has(edge.source) && existingNodeIds.has(edge.target)) {
+      const isSpouse = edge.id?.includes('spouse') || edge.sourceHandle?.includes('spouse');
+      dagreGraph.setEdge(edge.source, edge.target, {
+        minlen: isSpouse ? 0 : 1, // Fixes spouse horizontal alignment
+      });
+    }
   });
 
   dagre.layout(dagreGraph);
