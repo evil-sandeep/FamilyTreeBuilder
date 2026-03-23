@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState, useEffect } from 'react';
+import React, { useCallback, useMemo, useState, useEffect, useRef } from 'react';
 import ReactFlow, {
   addEdge,
   Background,
@@ -39,6 +39,17 @@ const FamilyTree = () => {
   const [savedTrees, setSavedTrees] = useState([]);
   const [showLoadMenu, setShowLoadMenu] = useState(false);
 
+  // Use refs to store latest state for stable callbacks
+  const nodesRef = useRef(nodes);
+  const edgesRef = useRef(edges);
+  const isPremiumRef = useRef(isPremium);
+
+  useEffect(() => {
+    nodesRef.current = nodes;
+    edgesRef.current = edges;
+    isPremiumRef.current = isPremium;
+  }, [nodes, edges, isPremium]);
+
   const fetchTrees = async () => {
     try {
       const res = await axios.get('http://localhost:5000/api/trees');
@@ -52,14 +63,19 @@ const FamilyTree = () => {
     fetchTrees();
   }, []);
 
-  const onLayout = useCallback(() => {
-    const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(nodes, edges);
+  const onLayout = useCallback((nodesToLayout, edgesToLayout) => {
+    const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(nodesToLayout, edgesToLayout);
+    // Explicitly update both to ensure they stay in sync
     setNodes([...layoutedNodes]);
     setEdges([...layoutedEdges]);
-  }, [nodes, edges, setNodes, setEdges]);
+  }, [setNodes, setEdges]);
 
   const onAddNode = useCallback((sourceId, type) => {
-    if (!isPremium && nodes.length >= 5) {
+    const currentNodes = nodesRef.current;
+    const currentEdges = edgesRef.current;
+    const currentIsPremium = isPremiumRef.current;
+
+    if (!currentIsPremium && currentNodes.length >= 5) {
       alert("Free Limit Reached: You can only add up to 5 family members on the free plan. Please save and upgrade to Premium to unlock unlimited nodes!");
       return;
     }
@@ -68,7 +84,7 @@ const FamilyTree = () => {
     const newNode = {
       id: newNodeId,
       type: 'custom',
-      data: { id: newNodeId, name: 'New Person', gender: 'other', onAddNode: () => {} },
+      data: { id: newNodeId, name: 'New Person', gender: 'other', onAddNode },
       position: { x: 0, y: 0 },
     };
 
@@ -101,23 +117,14 @@ const FamilyTree = () => {
       };
     }
 
-    setNodes((nds) => {
-      const updatedNodes = nds.concat({
-        ...newNode,
-        data: { ...newNode.data, onAddNode }
-      });
-      return updatedNodes;
-    });
+    const nextNodes = currentNodes.concat(newNode).map(n => ({
+        ...n,
+        data: { ...n.data, onAddNode }
+    }));
+    const nextEdges = newEdge ? addEdge(newEdge, currentEdges) : currentEdges;
     
-    if (newEdge) {
-      setEdges((eds) => addEdge(newEdge, eds));
-    }
-
-    // Trigger auto-layout after state updates
-    setTimeout(() => {
-      onLayout();
-    }, 0);
-  }, [setNodes, setEdges, onLayout, nodes.length, isPremium]);
+    onLayout(nextNodes, nextEdges);
+  }, [onLayout]);
 
   // Initial setup for root node's callback
   useEffect(() => {
