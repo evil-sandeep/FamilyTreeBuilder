@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, User, UserPlus, Users, Child } from 'lucide-react';
+import { Plus, User, UserPlus, Users } from 'lucide-react';
 import { Handle, Position } from 'reactflow';
 
 const RadialMenu = ({ onAction, onClose, visible }) => {

@@ -33,6 +33,12 @@ const FamilyTree = () => {
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [treeName, setTreeName] = useState('New Family Tree');
 
+  const onLayout = useCallback(() => {
+    const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(nodes, edges);
+    setNodes([...layoutedNodes]);
+    setEdges([...layoutedEdges]);
+  }, [nodes, edges, setNodes, setEdges]);
+
   const onAddNode = useCallback((sourceId, type) => {
     const newNodeId = `node-${Date.now()}`;
     const newNode = {
@@ -99,20 +105,6 @@ const FamilyTree = () => {
     setNodes(layoutedNodes);
     setEdges(layoutedEdges);
   }, []);
-
-  // Auto-layout whenever nodes or edges change in a way that needs layout
-  useEffect(() => {
-    if (nodes.length > 1) {
-       // Only layout if we added a new node (just a simple check)
-       // Detailed layout logic could go here or be triggered manually
-    }
-  }, [nodes.length]);
-
-  const onLayout = useCallback(() => {
-    const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(nodes, edges);
-    setNodes([...layoutedNodes]);
-    setEdges([...layoutedEdges]);
-  }, [nodes, edges]);
 
   const onSave = async () => {
     try {
