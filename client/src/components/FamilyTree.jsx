@@ -94,18 +94,18 @@ const FamilyTree = () => {
         id: `edge-${sourceId}-${newNodeId}`,
         source: sourceId,
         target: newNodeId,
-        type: 'default', // Bezier curve for organic look
-        markerEnd: { type: MarkerType.ArrowClosed, color: '#94a3b8' },
-        style: { stroke: '#94a3b8', strokeWidth: 2 },
+        type: 'smoothstep', // More structured look
+        markerEnd: { type: MarkerType.ArrowClosed, color: '#64748b' },
+        style: { stroke: '#64748b', strokeWidth: 2, borderRadius: 20 },
       };
     } else if (type === 'parent') {
       newEdge = {
         id: `edge-${newNodeId}-${sourceId}`,
         source: newNodeId,
         target: sourceId,
-        type: 'default',
-        markerEnd: { type: MarkerType.ArrowClosed, color: '#94a3b8' },
-        style: { stroke: '#94a3b8', strokeWidth: 2 },
+        type: 'smoothstep',
+        markerEnd: { type: MarkerType.ArrowClosed, color: '#64748b' },
+        style: { stroke: '#64748b', strokeWidth: 2, borderRadius: 20 },
       };
     } else if (type === 'spouse') {
       newEdge = {
@@ -114,9 +114,9 @@ const FamilyTree = () => {
         target: newNodeId,
         sourceHandle: 'spouse-right',
         targetHandle: 'spouse-left',
-        type: 'default',
-        style: { strokeDasharray: '5,5', stroke: '#94a3b8', strokeWidth: 2 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: '#94a3b8' },
+        type: 'smoothstep',
+        style: { strokeDasharray: '5,5', stroke: '#64748b', strokeWidth: 2, borderRadius: 20 },
+        markerEnd: { type: MarkerType.ArrowClosed, color: '#64748b' },
       };
     }
 
