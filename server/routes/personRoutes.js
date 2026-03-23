@@ -66,30 +66,37 @@ router.post('/:id/parent', async (req, res) => {
   }
 });
 
-// Get a recursive tree from a specific root ID
+// Get a recursive tree from a specific root ID (Optimized O(1) database calls)
 router.get('/recursive/:id', async (req, res) => {
   try {
-    const buildTree = async (personId) => {
-      const person = await Person.findById(personId)
-        .populate('spouse', 'name gender')
-        .lean();
-      
+    const rootId = req.params.id;
+    const allPeople = await Person.find().populate('spouse', 'name gender').lean();
+    
+    // Create a map for quick lookup
+    const peopleMap = new Map();
+    allPeople.forEach(p => peopleMap.set(p._id.toString(), p));
+
+    const visited = new Set();
+
+    const buildTree = (id) => {
+      const personId = id.toString();
+      if (visited.has(personId)) return null; // Avoid infinite loops
+      visited.add(personId);
+
+      const person = peopleMap.get(personId);
       if (!person) return null;
 
-      // Recursive call for each child
-      const children = [];
-      for (const childId of person.children) {
-        const childTree = await buildTree(childId);
-        if (childTree) children.push(childTree);
-      }
-      
+      const children = (person.children || [])
+        .map(childId => buildTree(childId))
+        .filter(child => child !== null);
+
       return {
         ...person,
         children
       };
     };
 
-    const tree = await buildTree(req.params.id);
+    const tree = buildTree(rootId);
     res.status(200).json(tree);
   } catch (err) {
     res.status(500).json({ error: err.message });
