@@ -3,18 +3,27 @@ import dagre from 'dagre';
 const dagreGraph = new dagre.graphlib.Graph();
 dagreGraph.setDefaultEdgeLabel(() => ({}));
 
-const nodeWidth = 100;
-const nodeHeight = 100;
-
 export const getLayoutedElements = (nodes, edges, direction = 'TB') => {
   const isHorizontal = direction === 'LR';
-  dagreGraph.setGraph({ rankdir: direction });
+  const nodeWidth = 200; 
+  const nodeHeight = 200;
+
+  // Create a fresh graph EVERY run to avoid node pollution
+  const dagreGraph = new dagre.graphlib.Graph();
+  dagreGraph.setGraph({ 
+    rankdir: direction,
+    nodesep: 100, 
+    ranksep: 120, // More breathing room for ranks
+    ranker: 'network-simplex', // Generally better for tree structures
+  });
+  dagreGraph.setDefaultEdgeLabel(() => ({}));
 
   nodes.forEach((node) => {
     dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
   });
 
   edges.forEach((edge) => {
+    // Treat as hierarchical edges for Dagre
     dagreGraph.setEdge(edge.source, edge.target);
   });
 
@@ -25,7 +34,7 @@ export const getLayoutedElements = (nodes, edges, direction = 'TB') => {
     node.targetPosition = isHorizontal ? 'left' : 'top';
     node.sourcePosition = isHorizontal ? 'right' : 'bottom';
 
-    // We are shifting the dagre node position (which is center) to top left
+    // Shift to top-left for React Flow
     node.position = {
       x: nodeWithPosition.x - nodeWidth / 2,
       y: nodeWithPosition.y - nodeHeight / 2,

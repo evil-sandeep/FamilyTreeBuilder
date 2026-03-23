@@ -97,6 +97,7 @@ const FamilyTree = () => {
         type: 'smoothstep', // More structured look
         markerEnd: { type: MarkerType.ArrowClosed, color: '#64748b' },
         style: { stroke: '#64748b', strokeWidth: 2, borderRadius: 20 },
+        animated: true, // Smooth edge movement
       };
     } else if (type === 'parent') {
       newEdge = {
@@ -106,6 +107,7 @@ const FamilyTree = () => {
         type: 'smoothstep',
         markerEnd: { type: MarkerType.ArrowClosed, color: '#64748b' },
         style: { stroke: '#64748b', strokeWidth: 2, borderRadius: 20 },
+        animated: true,
       };
     } else if (type === 'spouse') {
       newEdge = {
@@ -117,6 +119,7 @@ const FamilyTree = () => {
         type: 'smoothstep',
         style: { strokeDasharray: '5,5', stroke: '#64748b', strokeWidth: 2, borderRadius: 20 },
         markerEnd: { type: MarkerType.ArrowClosed, color: '#64748b' },
+        animated: true,
       };
     }
 
@@ -246,6 +249,7 @@ const FamilyTree = () => {
         onEdgesChange={onEdgesChange}
         nodeTypes={nodeTypes}
         fitView
+        fitViewOptions={{ padding: 0.2, duration: 800 }} // Smooth camera movement
         panOnScroll
         selectionOnDrag
         panOnDrag={[1, 2]}

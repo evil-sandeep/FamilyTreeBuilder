@@ -26,7 +26,10 @@ html, body, #root, .App {
   display: none !important;
 }
 
-/* Add custom animations here if needed */
+.react-flow__node {
+  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
 .radial-btn-anim {
   transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
