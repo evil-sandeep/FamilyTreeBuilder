@@ -236,69 +236,82 @@ const FamilyTree = () => {
         onEdgesChange={onEdgesChange}
         nodeTypes={nodeTypes}
         fitView
+        panOnScroll
+        selectionOnDrag
+        panOnDrag={[1, 2]}
+        zoomOnPinch
       >
         <Background color="#cbd5e1" variant="dots" />
         <Controls />
         
-        <div className="absolute top-5 left-5 z-10 flex gap-3 bg-white/90 backdrop-blur-sm p-3 rounded-xl shadow-lg border border-slate-100 items-center">
-          <input
-            type="text"
-            className="px-3 py-1 font-semibold text-slate-800 bg-transparent outline-none min-w-[200px]"
-            value={treeName}
-            onChange={(e) => setTreeName(e.target.value)}
-            placeholder="Enter Tree Name"
-          />
-          {isPremium ? (
-            <span className="flex items-center gap-1 px-3 py-1 bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs font-bold rounded-full shadow-sm">
-              <Star size={12} fill="currentColor" /> Premium
-            </span>
-          ) : (
-            <span className="px-3 py-1 bg-slate-100 text-slate-500 text-xs font-bold rounded-full">
-              Free Plan (Max 5 Nodes)
-            </span>
-          )}
+        <div className="absolute top-5 left-5 right-5 z-10 flex flex-col md:flex-row gap-3 pointer-events-none">
+          <div className="flex gap-3 bg-white/90 backdrop-blur-sm p-3 rounded-xl shadow-lg border border-slate-100 items-center pointer-events-auto w-fit">
+            <input
+              type="text"
+              className="px-3 py-1 font-semibold text-slate-800 bg-transparent outline-none min-w-[150px] md:min-w-[200px]"
+              value={treeName}
+              onChange={(e) => setTreeName(e.target.value)}
+              placeholder="Tree Name"
+            />
+            {isPremium ? (
+              <span className="flex items-center gap-1 px-3 py-1 bg-gradient-to-r from-amber-400 to-orange-500 text-white text-[10px] md:text-xs font-bold rounded-full shadow-sm whitespace-nowrap">
+                <Star size={10} fill="currentColor" /> Premium
+              </span>
+            ) : (
+              <span className="px-3 py-1 bg-slate-100 text-slate-500 text-[10px] md:text-xs font-bold rounded-full whitespace-nowrap">
+                Free (Max 5)
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="absolute bottom-5 left-5 z-10 flex gap-3 bg-white p-3 rounded-xl shadow-lg border border-slate-100">
+        <div className="absolute bottom-5 left-5 right-5 z-10 flex flex-wrap justify-center md:justify-start gap-2 md:gap-3 bg-white/80 backdrop-blur-md p-3 rounded-2xl shadow-2xl border border-white/20">
           <button 
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition-colors shadow-sm"
+            className="p-3 md:px-4 md:py-2 bg-blue-600 text-white rounded-xl font-semibold text-sm hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2"
             onClick={onLayout}
+            title="Auto Layout"
           >
-            Auto Layout
+            <span className="hidden md:inline">Auto Layout</span>
+            <span className="md:hidden">Layout</span>
           </button>
+          
           <button 
-            className="px-4 py-2 bg-slate-800 text-white rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-900 transition-colors shadow-sm"
+            className="p-3 md:px-4 md:py-2 bg-slate-800 text-white rounded-xl font-semibold text-sm flex items-center gap-2 hover:bg-slate-900 transition-colors shadow-sm"
             onClick={onSave}
+            title="Save Tree"
           >
-            <Save size={16} /> Save
+            <Save size={18} />
+            <span className="hidden md:inline">Save</span>
           </button>
           
           <div className="relative">
             <button 
-              className="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-200 transition-colors border border-slate-200"
+              className="p-3 md:px-4 md:py-2 bg-slate-100 text-slate-700 rounded-xl font-semibold text-sm flex items-center gap-2 hover:bg-slate-200 transition-colors border border-slate-200"
               onClick={() => setShowLoadMenu(!showLoadMenu)}
+              title="Load Tree"
             >
-              <FolderOpen size={16} /> Load
+              <FolderOpen size={18} />
+              <span className="hidden md:inline">Load</span>
             </button>
             {showLoadMenu && (
-              <div className="absolute bottom-full left-0 mb-2 w-56 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden z-50">
-                <div className="p-2 border-b border-slate-100 bg-slate-50 text-xs font-semibold text-slate-500">
-                  Saved Trees
+              <div className="absolute bottom-full left-0 mb-4 w-64 md:w-72 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-2xl overflow-hidden z-50">
+                <div className="p-3 border-b border-slate-100 bg-slate-50/50 text-[10px] uppercase tracking-wider font-bold text-slate-400">
+                  Your Saved Trees
                 </div>
                 <div className="max-h-64 overflow-y-auto">
                   {savedTrees.length === 0 ? (
-                    <div className="p-3 text-sm text-slate-500 text-center">No saved trees yet</div>
+                    <div className="p-6 text-sm text-slate-400 text-center italic">No trees saved yet</div>
                   ) : (
                     savedTrees.map(tree => (
                       <button
                         key={tree._id}
-                        className="w-full text-left px-4 py-3 text-sm flex items-center justify-between text-slate-700 hover:bg-blue-50 transition-colors border-b border-slate-50 last:border-0"
+                        className="w-full text-left px-5 py-4 text-sm flex items-center justify-between text-slate-700 hover:bg-blue-50/50 transition-colors border-b border-slate-50 last:border-0"
                         onClick={() => onLoadTree(tree._id)}
                       >
-                        <div className="flex-1 min-w-0 pr-2">
-                          <div className="font-semibold truncate">{tree.name}</div>
-                          <div className="text-[10px] text-slate-400">
-                            {new Date(tree.updatedAt).toLocaleDateString()}
+                        <div className="flex-1 min-w-0 pr-3">
+                          <div className="font-bold truncate text-slate-800">{tree.name}</div>
+                          <div className="text-[10px] text-slate-400 mt-0.5">
+                            Edited {new Date(tree.updatedAt).toLocaleDateString()}
                           </div>
                         </div>
                         {tree.isPremium && <Star size={14} className="text-amber-500 flex-shrink-0" fill="currentColor" />}
@@ -311,25 +324,30 @@ const FamilyTree = () => {
           </div>
 
           <button 
-            className="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-200 transition-colors border border-slate-200 opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="p-3 md:px-4 md:py-2 bg-slate-100 text-slate-700 rounded-xl font-semibold text-sm flex items-center gap-2 hover:bg-slate-200 transition-colors border border-slate-200 opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
             onClick={onExport}
+            disabled={!isPremium}
+            title="Export PNG"
           >
-            <Download size={16} /> Export
+            <Download size={18} />
+            <span className="hidden md:inline">Export</span>
           </button>
 
           <button 
-            className="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-200 transition-colors border border-slate-200"
+            className="p-3 md:px-4 md:py-2 bg-slate-100 text-slate-700 rounded-xl font-semibold text-sm flex items-center gap-2 hover:bg-slate-200 transition-colors border border-slate-200"
             onClick={onShare}
+            title="Share Link"
           >
-            <Share2 size={16} /> Share
+            <Share2 size={18} />
+            <span className="hidden md:inline">Share</span>
           </button>
 
           {!isPremium && (
             <button 
-              className="px-4 py-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-lg font-bold text-sm flex items-center gap-2 hover:from-amber-500 hover:to-orange-600 transition-colors shadow-sm animate-pulse"
+              className="p-3 md:px-4 md:py-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-xl font-bold text-sm flex items-center gap-2 hover:from-amber-500 hover:to-orange-600 transition-all shadow-lg shadow-orange-200 animate-pulse active:scale-95"
               onClick={async () => {
                 if (!treeId) {
-                  alert("Please save your tree first before upgrading.");
+                  alert("Save your tree first!");
                   return;
                 }
                 try {
@@ -340,8 +358,8 @@ const FamilyTree = () => {
                     key: "rzp_test_dummykey12345",
                     amount: order.amount,
                     currency: order.currency,
-                    name: "Family Tree Builder Premium",
-                    description: "Unlimited nodes and High-Res Exports",
+                    name: "Tree Premium",
+                    description: "Unlimited Nodes",
                     order_id: order.id,
                     handler: async function (response) {
                       try {
@@ -351,27 +369,24 @@ const FamilyTree = () => {
                           razorpay_signature: response.razorpay_signature,
                           treeId
                         });
-                        alert(verifyRes.data.message);
+                        alert("Success! Premium Unlocked.");
                         setIsPremium(true);
                       } catch (e) {
-                        alert("Payment verification failed");
+                        alert("Verification failed");
                       }
                     },
                     theme: { color: "#2563eb" }
                   };
                   
                   const rzp = new window.Razorpay(options);
-                  rzp.on('payment.failed', function (response){
-                    alert(response.error.description);
-                  });
                   rzp.open();
                 } catch (err) {
-                  console.error(err);
-                  alert("Failed to initiate payment");
+                  alert("Failed to start payment");
                 }
               }}
             >
-              <Star size={16} fill="currentColor" /> Upgrade
+              <Star size={18} fill="currentColor" />
+              <span className="hidden md:inline">Upgrade</span>
             </button>
           )}
         </div>
