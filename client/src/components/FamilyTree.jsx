@@ -17,10 +17,6 @@ import axios from 'axios';
 import { Download, Save, FolderOpen, Star, Share2 } from 'lucide-react';
 import { toPng } from 'html-to-image';
 
-const nodeTypes = {
-  custom: CustomNode,
-};
-
 const initialNodes = [
   {
     id: 'root',
@@ -31,6 +27,10 @@ const initialNodes = [
 ];
 
 const FamilyTree = () => {
+  const nodeTypes = useMemo(() => ({
+    custom: CustomNode,
+  }), []);
+
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [treeName, setTreeName] = useState('New Family Tree');

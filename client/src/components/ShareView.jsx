@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import ReactFlow, { Background, Controls, useNodesState, useEdgesState, ReactFlowProvider } from 'reactflow';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import CustomNode from './CustomNode';
 import 'reactflow/dist/style.css';
 
-const nodeTypes = {
-  custom: (props) => <CustomNode {...props} data={{...props.data, readOnly: true}} />,
-};
-
 const ShareView = () => {
+  const nodeTypes = useMemo(() => ({
+    custom: (props) => <CustomNode {...props} data={{...props.data, readOnly: true}} />,
+  }), []);
+
   const { id } = useParams();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
