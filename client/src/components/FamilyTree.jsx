@@ -241,7 +241,7 @@ const FamilyTree = () => {
         panOnDrag={[1, 2]}
         zoomOnPinch
       >
-        <Background color="#cbd5e1" variant="dots" />
+        <Background color="#334155" variant="dots" gap={20} size={1} />
         <Controls />
         
         <div className="absolute top-5 left-5 right-5 z-10 flex flex-col md:flex-row gap-3 pointer-events-none">

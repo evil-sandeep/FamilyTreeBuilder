@@ -47,7 +47,7 @@ const ShareView = () => {
         nodesConnectable={false}
         elementsSelectable={false}
       >
-        <Background color="#cbd5e1" variant="dots" />
+        <Background color="#334155" variant="dots" gap={20} size={1} />
         <Controls />
       </ReactFlow>
     </div>
