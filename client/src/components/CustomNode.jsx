@@ -52,7 +52,7 @@ const CustomNode = ({ data, selected }) => {
       
       <div 
         className="w-16 h-16 bg-white border-2 border-slate-200 rounded-full shadow-node flex items-center justify-center relative transition-all duration-300 hover:border-blue-500 hover:-translate-y-1 hover:shadow-node-hover cursor-pointer"
-        onClick={() => setMenuVisible(!menuVisible)}
+        onClick={() => !data.readOnly && setMenuVisible(!menuVisible)}
       >
         {data.image ? (
           <img src={data.image} alt={data.name} className="w-full h-full rounded-full object-cover" />
@@ -60,21 +60,25 @@ const CustomNode = ({ data, selected }) => {
           <User size={28} className="text-slate-400" />
         )}
         
-        <button 
-          className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-blue-500 text-white rounded-full flex items-center justify-center shadow-sm hover:scale-110 transition-transform z-10"
-          onClick={(e) => {
-            e.stopPropagation();
-            setMenuVisible(!menuVisible);
-          }}
-        >
-          <Plus size={12} />
-        </button>
+        {!data.readOnly && (
+          <button 
+            className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-blue-500 text-white rounded-full flex items-center justify-center shadow-sm hover:scale-110 transition-transform z-10"
+            onClick={(e) => {
+              e.stopPropagation();
+              setMenuVisible(!menuVisible);
+            }}
+          >
+            <Plus size={12} />
+          </button>
+        )}
 
-        <RadialMenu 
-          visible={menuVisible} 
-          onClose={() => setMenuVisible(false)} 
-          onAction={(type) => data.onAddNode(data.id, type)}
-        />
+        {!data.readOnly && menuVisible && (
+          <RadialMenu 
+            visible={menuVisible} 
+            onClose={() => setMenuVisible(false)} 
+            onAction={(type) => data.onAddNode(data.id, type)}
+          />
+        )}
       </div>
 
       <div className="bg-white px-3 py-1 rounded-full shadow-sm border border-slate-100 min-w-[80px] text-center">

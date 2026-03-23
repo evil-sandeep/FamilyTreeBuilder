@@ -14,7 +14,7 @@ import 'reactflow/dist/style.css';
 import CustomNode from './CustomNode';
 import { getLayoutedElements } from '../utils/layout';
 import axios from 'axios';
-import { Download, Save, FolderOpen, Star } from 'lucide-react';
+import { Download, Save, FolderOpen, Star, Share2 } from 'lucide-react';
 import { toPng } from 'html-to-image';
 
 const nodeTypes = {
@@ -213,6 +213,20 @@ const FamilyTree = () => {
     });
   };
 
+  const onShare = () => {
+    if (!treeId) {
+      alert("Please save your tree first to get a shareable link.");
+      return;
+    }
+    const shareUrl = `${window.location.origin}/share/${treeId}`;
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      alert("Shareable link copied to clipboard!");
+    }).catch(err => {
+      console.error('Error copying link:', err);
+      alert("Failed to copy link.");
+    });
+  };
+
   return (
     <div className="family-tree-container">
       <ReactFlow
@@ -301,6 +315,13 @@ const FamilyTree = () => {
             onClick={onExport}
           >
             <Download size={16} /> Export
+          </button>
+
+          <button 
+            className="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-200 transition-colors border border-slate-200"
+            onClick={onShare}
+          >
+            <Share2 size={16} /> Share
           </button>
 
           {!isPremium && (
