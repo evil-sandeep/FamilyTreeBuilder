@@ -23,24 +23,41 @@ export const getLayoutedElements = (nodes, edges, direction = 'TB') => {
   });
 
   edges.forEach((edge) => {
-    // Treat as hierarchical edges for Dagre
-    dagreGraph.setEdge(edge.source, edge.target);
+    // If it's a spouse connection, keep them in the same rank (Y-axis)
+    const isSpouse = edge.id?.includes('spouse') || edge.sourceHandle?.includes('spouse');
+    dagreGraph.setEdge(edge.source, edge.target, {
+      minlen: isSpouse ? 0 : 1, // minlen 0 puts them on the same 'row'
+    });
   });
 
   dagre.layout(dagreGraph);
 
   nodes.forEach((node) => {
     const nodeWithPosition = dagreGraph.node(node.id);
+    
+    // Fixed offsets for layout
     node.targetPosition = isHorizontal ? 'left' : 'top';
     node.sourcePosition = isHorizontal ? 'right' : 'bottom';
 
-    // Shift to top-left for React Flow
     node.position = {
       x: nodeWithPosition.x - nodeWidth / 2,
       y: nodeWithPosition.y - nodeHeight / 2,
     };
+  });
 
-    return node;
+  // Second pass: Final spouse alignment for visual balance
+  edges.forEach((edge) => {
+    const isSpouse = edge.id?.includes('spouse') || edge.sourceHandle?.includes('spouse');
+    if (isSpouse) {
+      const sourceNode = nodes.find(n => n.id === edge.source);
+      const targetNode = nodes.find(n => n.id === edge.target);
+      if (sourceNode && targetNode) {
+        // Force exact same Y level
+        targetNode.position.y = sourceNode.position.y;
+        // Optionally nudge X if dagre's nodesep isn't showing them close enough
+        // but typically dagre handles the horizontal order well.
+      }
+    }
   });
 
   return { nodes, edges };
