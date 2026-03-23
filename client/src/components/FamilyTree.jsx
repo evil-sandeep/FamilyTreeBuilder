@@ -152,10 +152,25 @@ const FamilyTree = () => {
         <Background color="#cbd5e1" variant="dots" />
         <Controls />
         
-        <div className="controls-panel">
-          <button className="control-btn" onClick={onLayout}>Auto Layout</button>
-          <button className="control-btn" onClick={onSave}><Save size={16} /> Save</button>
-          <button className="control-btn secondary" onClick={onExport}><Download size={16} /> Export</button>
+        <div className="absolute bottom-5 left-5 z-10 flex gap-3 bg-white p-3 rounded-xl shadow-lg border border-slate-100">
+          <button 
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition-colors shadow-sm"
+            onClick={onLayout}
+          >
+            Auto Layout
+          </button>
+          <button 
+            className="px-4 py-2 bg-slate-800 text-white rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-900 transition-colors shadow-sm"
+            onClick={onSave}
+          >
+            <Save size={16} /> Save
+          </button>
+          <button 
+            className="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-200 transition-colors border border-slate-200"
+            onClick={onExport}
+          >
+            <Download size={16} /> Export
+          </button>
         </div>
       </ReactFlow>
     </div>
