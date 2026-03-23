@@ -14,7 +14,7 @@ import 'reactflow/dist/style.css';
 import CustomNode from './CustomNode';
 import { getLayoutedElements } from '../utils/layout';
 import axios from 'axios';
-import { Download, Save, FolderOpen } from 'lucide-react';
+import { Download, Save, FolderOpen, Star } from 'lucide-react';
 import { toPng } from 'html-to-image';
 
 const nodeTypes = {
@@ -35,6 +35,7 @@ const FamilyTree = () => {
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [treeName, setTreeName] = useState('New Family Tree');
   const [treeId, setTreeId] = useState(null);
+  const [isPremium, setIsPremium] = useState(false);
   const [savedTrees, setSavedTrees] = useState([]);
   const [showLoadMenu, setShowLoadMenu] = useState(false);
 
@@ -58,6 +59,11 @@ const FamilyTree = () => {
   }, [nodes, edges, setNodes, setEdges]);
 
   const onAddNode = useCallback((sourceId, type) => {
+    if (!isPremium && nodes.length >= 5) {
+      alert("Free Limit Reached: You can only add up to 5 family members on the free plan. Please save and upgrade to Premium to unlock unlimited nodes!");
+      return;
+    }
+
     const newNodeId = `node-${Date.now()}`;
     const newNode = {
       id: newNodeId,
@@ -111,7 +117,7 @@ const FamilyTree = () => {
     setTimeout(() => {
       onLayout();
     }, 0);
-  }, [setNodes, setEdges, onLayout]);
+  }, [setNodes, setEdges, onLayout, nodes.length, isPremium]);
 
   // Initial setup for root node's callback
   useEffect(() => {
@@ -147,6 +153,7 @@ const FamilyTree = () => {
       const tree = res.data;
       setTreeId(tree._id);
       setTreeName(tree.name);
+      setIsPremium(tree.isPremium || false);
       
       const loadedNodes = tree.nodes.map(n => ({
         ...n,
@@ -162,6 +169,11 @@ const FamilyTree = () => {
   };
 
   const onExport = () => {
+    if (!isPremium) {
+      alert("Exporting is a Premium feature. Please save your tree and upgrade to unlock exports!");
+      return;
+    }
+
     // Calculate the bounding box for all current nodes
     const nodesBounds = getNodesBounds(nodes);
     
@@ -214,7 +226,7 @@ const FamilyTree = () => {
         <Background color="#cbd5e1" variant="dots" />
         <Controls />
         
-        <div className="absolute top-5 left-5 z-10 flex gap-3 bg-white/90 backdrop-blur-sm p-3 rounded-xl shadow-lg border border-slate-100">
+        <div className="absolute top-5 left-5 z-10 flex gap-3 bg-white/90 backdrop-blur-sm p-3 rounded-xl shadow-lg border border-slate-100 items-center">
           <input
             type="text"
             className="px-3 py-1 font-semibold text-slate-800 bg-transparent outline-none min-w-[200px]"
@@ -222,6 +234,15 @@ const FamilyTree = () => {
             onChange={(e) => setTreeName(e.target.value)}
             placeholder="Enter Tree Name"
           />
+          {isPremium ? (
+            <span className="flex items-center gap-1 px-3 py-1 bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs font-bold rounded-full shadow-sm">
+              <Star size={12} fill="currentColor" /> Premium
+            </span>
+          ) : (
+            <span className="px-3 py-1 bg-slate-100 text-slate-500 text-xs font-bold rounded-full">
+              Free Plan (Max 5 Nodes)
+            </span>
+          )}
         </div>
 
         <div className="absolute bottom-5 left-5 z-10 flex gap-3 bg-white p-3 rounded-xl shadow-lg border border-slate-100">
@@ -246,7 +267,7 @@ const FamilyTree = () => {
               <FolderOpen size={16} /> Load
             </button>
             {showLoadMenu && (
-              <div className="absolute bottom-full left-0 mb-2 w-48 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden z-50">
+              <div className="absolute bottom-full left-0 mb-2 w-56 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden z-50">
                 <div className="p-2 border-b border-slate-100 bg-slate-50 text-xs font-semibold text-slate-500">
                   Saved Trees
                 </div>
@@ -257,13 +278,16 @@ const FamilyTree = () => {
                     savedTrees.map(tree => (
                       <button
                         key={tree._id}
-                        className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-blue-50 transition-colors border-b border-slate-50 last:border-0"
+                        className="w-full text-left px-4 py-3 text-sm flex items-center justify-between text-slate-700 hover:bg-blue-50 transition-colors border-b border-slate-50 last:border-0"
                         onClick={() => onLoadTree(tree._id)}
                       >
-                        <div className="font-semibold truncate">{tree.name}</div>
-                        <div className="text-[10px] text-slate-400">
-                          {new Date(tree.updatedAt).toLocaleDateString()}
+                        <div className="flex-1 min-w-0 pr-2">
+                          <div className="font-semibold truncate">{tree.name}</div>
+                          <div className="text-[10px] text-slate-400">
+                            {new Date(tree.updatedAt).toLocaleDateString()}
+                          </div>
                         </div>
+                        {tree.isPremium && <Star size={14} className="text-amber-500 flex-shrink-0" fill="currentColor" />}
                       </button>
                     ))
                   )}
@@ -273,11 +297,62 @@ const FamilyTree = () => {
           </div>
 
           <button 
-            className="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-200 transition-colors border border-slate-200"
+            className="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm flex items-center gap-2 hover:bg-slate-200 transition-colors border border-slate-200 opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={onExport}
           >
             <Download size={16} /> Export
           </button>
+
+          {!isPremium && (
+            <button 
+              className="px-4 py-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-lg font-bold text-sm flex items-center gap-2 hover:from-amber-500 hover:to-orange-600 transition-colors shadow-sm animate-pulse"
+              onClick={async () => {
+                if (!treeId) {
+                  alert("Please save your tree first before upgrading.");
+                  return;
+                }
+                try {
+                  const orderRes = await axios.post('http://localhost:5000/api/payment/create-order', { treeId });
+                  const order = orderRes.data;
+
+                  const options = {
+                    key: "rzp_test_dummykey12345",
+                    amount: order.amount,
+                    currency: order.currency,
+                    name: "Family Tree Builder Premium",
+                    description: "Unlimited nodes and High-Res Exports",
+                    order_id: order.id,
+                    handler: async function (response) {
+                      try {
+                        const verifyRes = await axios.post('http://localhost:5000/api/payment/verify', {
+                          razorpay_order_id: response.razorpay_order_id,
+                          razorpay_payment_id: response.razorpay_payment_id,
+                          razorpay_signature: response.razorpay_signature,
+                          treeId
+                        });
+                        alert(verifyRes.data.message);
+                        setIsPremium(true);
+                      } catch (e) {
+                        alert("Payment verification failed");
+                      }
+                    },
+                    theme: { color: "#2563eb" }
+                  };
+                  
+                  const rzp = new window.Razorpay(options);
+                  rzp.on('payment.failed', function (response){
+                    alert(response.error.description);
+                  });
+                  rzp.open();
+                } catch (err) {
+                  console.error(err);
+                  alert("Failed to initiate payment");
+                }
+              }}
+            >
+              <Star size={16} fill="currentColor" /> Upgrade
+            </button>
+          )}
         </div>
       </ReactFlow>
     </div>
