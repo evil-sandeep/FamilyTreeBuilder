@@ -7,7 +7,7 @@ import './App.css';
 function App() {
   return (
     <BrowserRouter>
-      <div className="App w-full h-screen bg-slate-50">
+      <div className="App w-full h-screen bg-black">
         <Routes>
           <Route path="/" element={<FamilyTree />} />
           <Route path="/share/:id" element={<ShareView />} />
