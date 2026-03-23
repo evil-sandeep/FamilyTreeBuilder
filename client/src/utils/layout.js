@@ -12,9 +12,9 @@ export const getLayoutedElements = (nodes, edges, direction = 'TB') => {
   const dagreGraph = new dagre.graphlib.Graph();
   dagreGraph.setGraph({ 
     rankdir: direction,
-    nodesep: 100, 
-    ranksep: 120, // More breathing room for ranks
-    ranker: 'network-simplex', // Generally better for tree structures
+    nodesep: 120, // Increased horizontal breathing room
+    ranksep: 150, // Increased vertical level spacing
+    ranker: 'network-simplex', 
   });
   dagreGraph.setDefaultEdgeLabel(() => ({}));
 
